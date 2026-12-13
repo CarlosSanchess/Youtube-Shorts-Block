@@ -74,8 +74,7 @@ function handleClick(source) {
         setConfigStorage();
         return;
     }
-    setConfigStorage();
-    reloadTab();
+    setConfigStorage(reloadTab);
 }
 function updateUI(source){
     let config = getConfig();
@@ -165,19 +164,22 @@ function setViewAsVideoStatus(status){
     return document.getElementById("switch-vv").checked = status;
 }
 
-async function setConfigStorage(){
-    let status = getConfig();
-    await chrome.storage.local.set({Shorts: status}, function() {
-        console.log('Settings saved');
-      });
-}
-
-
-function reloadTab(){
-    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-        if(tabs[0].url.includes("https://www.youtube.com") ){
-            chrome.tabs.update(tabs[0].id, {url: tabs[0].url});
+function setConfigStorage(onSaved){
+    chrome.storage.local.set({Shorts: getConfig()}, function() {
+        if (chrome.runtime.lastError) {
+            console.error("Could not save settings:", chrome.runtime.lastError.message);
+            return;
         }
+        if (onSaved) onSaved();
     });
 }
 
+function reloadTab(){
+    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+        if (chrome.runtime.lastError) return;
+        const tab = tabs[0];
+        if (tab?.id != null && tab.url?.startsWith("https://www.youtube.com/")) {
+            chrome.tabs.reload(tab.id);
+        }
+    });
+}
