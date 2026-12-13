@@ -4,7 +4,6 @@
   "version": "1.0.8",
   "description": "An Open-Source Extension that Blocks YouTube Shorts.",
   "permissions": [
-    "tabs",
     "storage"
   ],
   "host_permissions": [
